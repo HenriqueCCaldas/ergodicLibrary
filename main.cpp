@@ -50,7 +50,7 @@ int main() {
         real x0("0.2");
         //Define the number of map iterations N
 
-        int N = 1000;
+        int N = 500;
        
         auto entryOrbit = map->orbit(x0, N);
         std::cout << "First "<< std::to_string(N) << " iterates from x0 = " << x0.str() << std::endl;
@@ -79,7 +79,7 @@ int main() {
         // Perturb x0 by a few ULPs and track how fast the two orbits separate.
         // For the Doubling map this reproduces the floating-point error growth
         // described in the README: separation ~ 2^n * epsilon, saturating once
-        // n ~ 52 (real's mantissa width) makes the perturbation O(1).
+        // n around 52 (real's mantissa width) makes the perturbation O(1).
         real delta = std::numeric_limits<real>::epsilon();
         auto divergence = analyzer.trajectoryDivergence(x0,N, delta);
         writeCSV(hash + "/trajectory_divergence.csv", divergence);
