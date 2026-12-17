@@ -24,7 +24,8 @@ for map_name in os.listdir(data_dir):
         continue
 
     fig, axes = plt.subplots(2, 2, figsize=(15, 8))
-    fig.suptitle(f"Ergodic properties - {map_name}", fontsize=14)
+    # Uncomment for title in figures
+    # fig.suptitle(f"Ergodic properties - {map_name}", fontsize=14)
 
     # Birkhoff convergence
     df = pd.read_csv(birkhoff_path, header=None, names=["n", "avg"])
@@ -39,7 +40,9 @@ for map_name in os.listdir(data_dir):
     # Invariant measure
     df = pd.read_csv(measure_path, header=None, names=["bin", "freq"])
     axes[0, 1].bar(df["bin"], df["freq"], width=1, alpha=0.6, label="Empirical")
-    axes[0, 1].set_title(f"Invariant Measure ({map_name})")
+    # axes[0, 1].set_title(f"Invariant Measure ({map_name})")
+    axes[0, 1].set_title(f"Invariant Measure")
+    axes[0, 1].set_xlabel("Bin")
     axes[0, 1].set_xlabel("Bin")
     axes[0, 1].set_ylabel("Frequency")
     axes[0, 1].legend()
