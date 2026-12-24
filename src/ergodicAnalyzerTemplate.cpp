@@ -60,6 +60,84 @@ std::vector<real> Analyzer<dim>::trajectoryDivergence(typename Map<dim>::point x
         return logseparation;
 };
 
+// Running Lyapunov spectrum, Benettin/QR method based on Oseledets theorem
+// Check (Qr decomposition): https://en.wikipedia.org/wiki/QR_decomposition
+// Check (Gram-Schmidt): https://en.wikipedia.org/wiki/Gram–Schmidt_process
+// Check (Oseledets thereom): https://en.wikipedia.org/wiki/Oseledets_theorem
+
+template <size_t dim>
+std::vector<std::array<real, dim>> Analyzer<dim>::lyapunovExponentConvergence(
+    typename Map<dim>::point x0, int N) const{
+        using point = typename Map<dim>::point;
+        using matrix = typename Map<dim>::matrix;
+        if (N <= 0){
+            throw std::invalid_argument("Lyapunov exponent: N must be positive");
+        }
+        std::vector<std::array<real, dim>> running;
+        running.reserve(N);
+
+        // Tangent vectors are the COLUMNS of Q: Q[i][k] is component i of vector k.
+        // Start from the identity ({} sets all the entries to zero)
+        matrix Q{};
+        for (size_t i = 0; i < dim; i++) Q[i][i] = real("1");
+        // sum[k] accumulates log(R[k][k])
+        std::array<real, dim> sum{};
+
+        point x = x0;
+        for (int n = 0; n < N; n++){
+            // First step: push the tangent vectors forward: W = J(x_n) * Q
+            const matrix J = map_.jacobian(x);
+            matrix W{};
+            for (size_t i = 0; i < dim; i++){
+                for (size_t k = 0; k < dim; k++){
+                    for (size_t j = 0; j < dim; j++){
+                         W[i][k] += J[i][j] * Q[j][k];
+                    }
+                }
+            }
+            // Second step: QR decomposition of W by modified Gram-Schmidt, one column at a time
+            for (size_t k = 0; k < dim; k++){
+                // Remove from column k its components along the columns already in Q
+                for (size_t j = 0; j < k; j++){
+                    real projection = real("0");
+                    for (size_t i = 0; i < dim; i++){
+                        projection += Q[i][j] * W[i][k];
+                    }
+                    for (size_t i = 0; i < dim; i++){
+                         W[i][k] -= projection * Q[i][j];
+                    }
+                }
+                //The norm of what is left is R[k][k]: the stretch along direction k
+                real norm = real("0");
+                for (size_t i = 0; i < dim; i++) norm += W[i][k] * W[i][k];
+                norm = sqrt(norm);
+
+                // Singular Jacobian: this direction collapses and its exponent is -infinity.
+                // Written as !(norm > 0) to also catch NaN, e.g. from an orbit that escaped
+                if (!(norm > 0)){
+                    throw std::domain_error("Lyapunov exponent: singular Jacobian or diverging orbit");
+                }
+                // Third step: Normalize the column and accumulate its growth
+                for (size_t i = 0; i < dim; i++) Q[i][k] = W[i][k] / norm;
+                sum[k] += log(norm);
+            }
+
+            //Fourth step: Store the running average and move to the next point of the orbit
+            std::array<real, dim> average;
+            for (size_t k = 0; k < dim; k++) average[k] = sum[k] / (n + 1);
+            running.push_back(average);
+
+            x = map_.iterate(x);
+        }
+        return running;
+}
+
+// Lyapunov spectrum at N: the last value of the running average
+template <size_t dim>
+std::array<real, dim> Analyzer<dim>::lyapunovExponent(typename Map<dim>::point x0, int N) const{
+        return lyapunovExponentConvergence(x0, N).back();
+}
+
 //To make sure the methods defined in this cpp are properly called from main
 template class Analyzer<1>;
 template class Analyzer<2>;

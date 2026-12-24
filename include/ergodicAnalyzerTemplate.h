@@ -1,3 +1,4 @@
+#pragma once
 #include "mapTemplate.h"
 #include <functional>
 #include <limits>
@@ -20,11 +21,11 @@ template <size_t dim> class Analyzer{
         //Trajectory divergence: log|x_n - y_n| for two orbits starting delta apart (x0, x0+delta).
         std::vector<real> trajectoryDivergence(typename Map<dim>::point x0, int N,typename Map<dim>::point delta) const;
 
-        //Lyapunov exponent convegence: using Oseledets theorem for matrix multiplication
-        std::vector<real> lyapunovExpontentConvergence(typename Map<dim>::point x0, int N) const;
-
-        //Lyapunov exponent at N 
-        std::vector<real> lyapunovExponent(typename Map<dim>::point x0, int N) const;
+        // Running Lyapunov spectrum (Benettin/QR method, justified by the Oseledets theorem).
+        // Entry [n][k] is the estimate of the k-th exponent after n+1 steps, largest exponent first.   
+        std::vector<std::array<real, dim>> lyapunovExponentConvergence(typename Map<dim>::point x0, int N) const;
+        // Lyapunov spectrum after N steps: one exponent per dimension
+        std::array<real, dim> lyapunovExponent(typename Map<dim>::point x0, int N) const;
 
 };
 
