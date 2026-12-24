@@ -6,7 +6,7 @@
 #include "include/classicMaps.h"
 
 
-template <size_t dim> void writeCSV(const std::string& path, const std::vector<real>& data) {
+void writeCSV(const std::string& path, const std::vector<real>& data) {
     std::filesystem::path fullPath = std::string(DATA_DIR) + path;
     std::filesystem::create_directories(fullPath.parent_path());
     std::ofstream f(fullPath);
