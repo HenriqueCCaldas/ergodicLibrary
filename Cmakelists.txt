@@ -31,21 +31,26 @@ add_compile_options(-Wall -Wextra)
 # --- Library target: everything except main.cpp ---
 add_library(ergodic_core
     src/map.cpp
-    src/ergodicAnalyzer.cpp
-    src/classicMaps.cpp
     src/mapTemplate.cpp
+    src/classicMaps.cpp
     src/classicMaps2D.cpp
+    src/ergodicAnalyzer.cpp
     src/ergodicAnalyzerTemplate.cpp
 )
 
 target_include_directories(ergodic_core PUBLIC ${CMAKE_SOURCE_DIR}/include)
 target_link_libraries(ergodic_core PUBLIC Boost::multiprecision Boost::config)
  
-# --- Executable target ---
-add_executable(ergodic main.cpp)
+# --- Executable targets ---
+
+add_executable(ergodic main1D.cpp)
 target_link_libraries(ergodic PRIVATE ergodic_core)
 target_compile_definitions(ergodic PRIVATE DATA_DIR="${CMAKE_SOURCE_DIR}/data/")
  
+add_executable(ergodic2D main2D.cpp)
+target_link_libraries(ergodic2D PRIVATE ergodic_core)
+target_compile_definitions(ergodic2D PRIVATE DATA_DIR="${CMAKE_SOURCE_DIR}/data/")
+
 # Ensure data/ exists for CSV output at runtime
 file(MAKE_DIRECTORY ${CMAKE_SOURCE_DIR}/data)
  
@@ -56,7 +61,7 @@ if(BUILD_TESTS)
     add_subdirectory(tests)
 endif()
 
-#  --- Add the Python workflow 
+#  --- Add the Python workflows
 set(PYTHON ${CMAKE_SOURCE_DIR}/.venv/bin/python3)
 
 add_custom_target(run_and_plot_trajectory
