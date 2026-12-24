@@ -94,6 +94,7 @@ data
 # iCloud generated files
 *.icloud
 
+build
 
 
 #!! ERROR: vscode is undefined. Use list command to see defined gitignore types !!#
