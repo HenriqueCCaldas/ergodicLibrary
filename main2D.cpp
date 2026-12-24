@@ -5,8 +5,7 @@
 #include "include/classicMaps2D.h"
 #include "include/ergodicAnalyzerTemplate.h"
 
-template <size_t dim>
-void writeTrajectoryCSV(const std::string& path, const std::vector<typename Map<dim>::point>& orbit) {
+template <size_t dim> void writeTrajectoryCSV(const std::string& path, const std::vector<typename Map<dim>::point>& orbit) {
     std::filesystem::path fullPath = std::string(DATA_DIR) + path;
     std::filesystem::create_directories(fullPath.parent_path());
     std::ofstream f(fullPath);
@@ -19,6 +18,25 @@ void writeTrajectoryCSV(const std::string& path, const std::vector<typename Map<
         f << i;
         for (size_t d = 0; d < dim; d++) f << "," << orbit[i][d];
         f << "\n";
+    }
+}
+
+template <size_t dim> void writeSpectrumCSV(const std::string& path, const std::vector<std::array<real,dim>>& spectrum){
+    std::filesystem::path fullPath = std::string(DATA_DIR) + path;
+    std::filesystem::create_directories(fullPath.parent_path());
+    std::ofstream f(fullPath);
+    f << "n";
+    for (size_t k = 0; k < dim; k++){
+        f << ",lambda" << k + 1;
+        f << "\n";
+    }
+
+    for (size_t n = 0; n < spectrum.size(); n++) {
+        f << n + 1;
+        for (size_t k = 0; k < dim; k++){
+            f << "," << spectrum[n][k];
+            f << "\n";
+        }
     }
 }
 
@@ -47,6 +65,14 @@ int main() {
     auto divergence = analyzer.trajectoryDivergence(x0, N, delta);
     std::cout << "trajectoryDivergence: first value = " << divergence.front()
               << ", last value = " << divergence.back() << std::endl;
+
+    // Lyapunov exponent
+
+    int lyapN = 2000;
+  
+    auto spectrum = analyzer.lyapunovExponentConvergence(x0, lyapN)
+    std::cout<< "Lyapunov Spectrum at N = << "<<lyapN<< " : "<<
+             << spectrum.back()[0] << ", " << spectrum.back()[1] << std::endl;
 
     auto trajectory = rulkov.orbit(x0, N);
     writeTrajectoryCSV<2>(rulkov.hashKey() + "/trajectory.csv", trajectory);
