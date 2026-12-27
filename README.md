@@ -8,11 +8,14 @@ ergodicLibrary/
 ├── CMakeLists.txt
 ├── include/
 │   ├── map.h                    # Abstract base class for all maps (includes private tag_ and params_ vector to store name and parameters)
-│   ├── classicMaps.h            # Concrete maps: Doubling, Logistic Map (more to be added)
+│   ├── classicMaps.h            # Concrete 1D maps: Doubling, Logistic Map, etc.
+│   ├── classicMaps2D.h #        # Concrete 2D maps: Henón Map, Rulkov Map
+│   ├── ergodicAnalyzerTemplate.cpp # Concrete 2D 
 │   └── ergodicAnalyzer.h        # Ergodic quantity computations
 ├── src/
 │   ├── map.cpp                  # Map::orbit() implementation
 │   ├── ergodicAnalyzer.cpp      # Birkhoff, Lyapunov, Trajectory divergence, Invariant measure, etc.
+│   ├── ergodicAnalyzerTemplate.cpp # 
 │   └── classicMaps.cpp          # Map implementations (in progress)
 ├── scripts/
 │   ├── plot.py                  # Matplotlib visualization    
@@ -95,10 +98,10 @@ rm -rf data
 
 ## Available Maps
 
-| Module |
-|---|
-| Doubling Map |
-| Gauss Iterated |
+| 1D Maps | 2D Maps |
+|---| --- |
+| Doubling Map | Henón Map |
+| Gauss Iterated | Rulkov Map |
 | Logistic Map |
 
 *More maps to be added.*
