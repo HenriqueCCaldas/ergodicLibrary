@@ -1,6 +1,7 @@
 #pragma once
-
 #include "mapTemplate.h"
+#include <fstream>
+#include <filesystem>
 
 // Henon map: T(x, y) = (1 - a*x^2 + y, b*x), classic chaotic parameters a = 1.4, b = 0.3
 class HenonMap : public Map2D{
@@ -53,3 +54,5 @@ class RulkovMap : public Map2D{
     }
 
 };
+
+template <size_t dim> void writeTrajectoryCSV(const std::string& , const std::vector<typename Map<dim>::point>&);

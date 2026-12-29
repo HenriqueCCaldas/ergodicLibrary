@@ -5,23 +5,7 @@
 #include "include/classicMaps2D.h"
 #include "include/ergodicAnalyzerTemplate.h"
 
-template <size_t dim> void writeTrajectoryCSV(const std::string& path, const std::vector<typename Map<dim>::point>& orbit) {
-    std::filesystem::path fullPath = std::string(DATA_DIR) + path;
-    std::filesystem::create_directories(fullPath.parent_path());
-    std::ofstream f(fullPath);
 
-    f << "n";
-    for (size_t d = 0; d < dim; d++) f << ",x" << d;
-    f << "\n";
-
-    for (size_t i = 0; i < orbit.size(); i++) {
-        f << i;
-        for (size_t d = 0; d < dim; d++){
-            f << "," << orbit[i][d];
-        }
-        f << "\n";
-    }
-}
 template <size_t dim> void writeSpectrumCSV(const std::string& path, const std::vector<std::array<real,dim>>& spectrum){
     std::filesystem::path fullPath = std::string(DATA_DIR) + path;
     std::filesystem::create_directories(fullPath.parent_path());
