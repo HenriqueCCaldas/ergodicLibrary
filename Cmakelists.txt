@@ -29,17 +29,16 @@ endif()
 add_compile_options(-Wall -Wextra)
  
 # --- Library target: everything except main.cpp ---
-add_library(ergodic_core STATIC
-    src/map.cpp
+add_library(ergodic_core
     src/mapTemplate.cpp
-    src/classicMaps.cpp
+    src/classicMaps1D.cpp
     src/classicMaps2D.cpp
-    src/ergodicAnalyzer.cpp
     src/ergodicAnalyzerTemplate.cpp
 )
 
 target_include_directories(ergodic_core PUBLIC ${CMAKE_SOURCE_DIR}/include)
 target_link_libraries(ergodic_core PUBLIC Boost::multiprecision Boost::config)
+target_compile_definitions(ergodic_core PRIVATE DATA_DIR="${CMAKE_SOURCE_DIR}/data/")
  
 # --- Executable targets ---
 
