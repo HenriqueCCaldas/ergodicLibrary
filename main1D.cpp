@@ -1,18 +1,9 @@
 #include <iostream>
 #include <fstream>
 #include <unordered_map>
-#include "include/map.h"
-#include "include/ergodicAnalyzer.h"
-#include "include/classicMaps.h"
-
-
-void writeCSV(const std::string& path, const std::vector<real>& data) {
-    std::filesystem::path fullPath = std::string(DATA_DIR) + path;
-    std::filesystem::create_directories(fullPath.parent_path());
-    std::ofstream f(fullPath);
-    for (int i = 0; i < (int)data.size(); i++)
-        f << i << "," << data[i] << "\n";
-}
+#include "include/mapTemplate.h"
+#include "include/ergodicAnalyzerTemplate.h"
+#include "include/classicMaps1D.h"
  
 int main() {
 
@@ -31,7 +22,7 @@ int main() {
     auto gauss_chaotic = std::make_unique<GaussIteratedMap>(real("6.2"), real("-0.5"));
     
     //Create a hash map for these test maps;
-    std::unordered_map<std::string, Map*> availableMaps = {
+    std::unordered_map<std::string, Map1D*> available1DMaps = {
         {doubling->hashKey(), doubling.get()},
         {logistic4->hashKey(), logistic4.get()} ,
         {gauss_fixed->hashKey(), gauss_fixed.get()},
@@ -39,7 +30,7 @@ int main() {
         {gauss_period->hashKey(), gauss_period.get()}
     };
 
-    for (const auto& [hash, map]: availableMaps){
+    for (const auto& [hash, map]: available1DMaps){
         std:: cout << "\nMap: " << map->name() << std::endl;
         
         //Initial condition
@@ -53,40 +44,40 @@ int main() {
 
         int N = 500;
        
-        auto entryOrbit = map->orbit(x0, N);
+        auto entryOrbit = map->orbit({x0}, N);
         std::cout << "First "<< std::to_string(N) << " iterates from x0 = " << x0.str() << std::endl;
-        for (real x: entryOrbit){
-            std::cout << "  " << x << std::endl;
+        for (const auto& x: entryOrbit){
+            std::cout << "  " << x[0] << std::endl;
         }
     
-        
         //Initializes the analyzer, by borrowing the map (taking its memory reference)
-        Analyzer analyzer(*map);  // borrows, does not own   
+        Analyzer1D analyzer(*map);  // borrows, does not own   
         
         //Use the identify function as the observable function
-        auto f = [](real x) { return x;};
+        auto f = [](Map1D::point x) { return x[0];};
  
-        auto convergence = analyzer.birkhoffConvergence(x0, N, f);
+        auto convergence = analyzer.birkhoffConvergence({x0}, N, f);
         writeCSV(hash + "/birkhoff_convergence.csv", convergence);
-        std::cout << "Birkhoff average (N=10000): " << convergence.back()<<std::endl;
+        std::cout << "Birkhoff average (N=" << N << "): " << convergence.back()<<std::endl;
  
     
-        auto measure = analyzer.invariantMeasure(x0, N, 100);
+        auto measure = analyzer.invariantMeasure({x0}, N, 100);
         writeCSV(hash +"/invariant_measure.csv", measure);
 
-        auto lyapConvergence = analyzer.lyapunovExponentConvergence(x0, N);
-        writeCSV(hash + "/lyapunov_convergence.csv", lyapConvergence);
+        auto lyapConvergence = analyzer.lyapunovExponentConvergence({x0}, N);
+        // In 1D the spectrum has a single exponent per step: unwrap it for the CSV
+        std::vector<real> lyapValues;
+        lyapValues.reserve(lyapConvergence.size());
+        for (const auto& exponents: lyapConvergence) lyapValues.push_back(exponents[0]);
+        writeCSV(hash + "/lyapunov_convergence.csv", lyapValues);
 
-        // Perturb x0 by a few ULPs and track how fast the two orbits separate.
-        // For the Doubling map this reproduces the floating-point error growth
-        // described in the README: separation ~ 2^n * epsilon, saturating once
-        // n around 52 (real's mantissa width) makes the perturbation O(1).
+        // Perturb x0
         real delta = std::numeric_limits<real>::epsilon();
-        auto divergence = analyzer.trajectoryDivergence(x0,N, delta);
+        auto divergence = analyzer.trajectoryDivergence({x0}, N, {delta});
         writeCSV(hash + "/trajectory_divergence.csv", divergence);
 
         //printout the Lyapunov exponent for the doubling map
-        std::cout << "Lyapunov exponent for "<< map->name() << ": " << analyzer.lyapunovExponent(0.2, N) << std::endl << std::endl;
+        std::cout << "Lyapunov exponent for "<< map->name() << ": " << analyzer.lyapunovExponent({x0}, N)[0] << std::endl << std::endl;
     }
     return 0;
 }
