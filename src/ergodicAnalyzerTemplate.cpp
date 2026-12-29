@@ -138,6 +138,46 @@ std::array<real, dim> Analyzer<dim>::lyapunovExponent(typename Map<dim>::point x
         return lyapunovExponentConvergence(x0, N).back();
 }
 
+template <size_t dim>
+typename Histogram<dim>::type Analyzer<dim>::invariantMeasure(typename Map<dim>::point x0, int N, int bins) const {
+    
+    using point = typename Map<dim>::point;
+    if (N <= 0 || bins <= 0){
+        throw std::invalid_argument("Invariant measure: N and bins must be positive");
+    }
+
+    // One level of nesting per dimension, see Histogram in the header
+    auto hist = Histogram<dim>::zeros(bins);
+    // Each visit adds 1/N, so the histogram is already normalized
+    const real weight = real("1") / N;
+
+    const point low = map_.xmin();
+    const point high = map_.xmax();
+
+    point x = x0;
+    for (int i = 0; i < N; i++) {
+        // bin[j] is the bin of coordinate j: together they give the cell of the whole point
+        std::array<size_t, dim> bin{};
+        bool inside = true;
+        for (size_t j = 0; j < dim; j++){
+            // Written as !(...) to also catch NaN, e.g. from an orbit that escaped
+            if (!(x[j] >= low[j] && x[j] <= high[j])){
+                inside = false;
+                break;
+            }
+            //retrieve the index of the bin of coordinate j
+            //use static cast to convert to integer
+            int b = static_cast<int>((x[j] - low[j]) / (high[j] - low[j]) * bins);
+            // x[j] == high[j] belongs to the last bin
+            if (b == bins) b--;
+            bin[j] = b;
+        }
+        // One visit per iterate
+        if (inside) cell<0>(hist, bin) += weight;
+        x = map_.iterate(x);
+    }
+    return hist;
+}
 //To make sure the methods defined in this cpp are properly called from main
 template class Analyzer<1>;
 template class Analyzer<2>;
